@@ -1,5 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Router } from '@angular/router';
+import { ChatStateService } from '../../services/chat-state.service';
 import { RevealDirective } from '../../directives/reveal.directive';
+import { TiltDirective } from '../../directives/tilt.directive';
 
 type Category = 'ia' | 'sw';
 type Filter = 'all' | Category;
@@ -15,12 +18,17 @@ type Icon =
   | 'plug'
   | 'analytics';
 
+type DemoTab = 'rekognition' | 'translate' | 'polly' | 'comprehend';
+
 interface Service {
   icon: Icon;
   category: Category;
   title: string;
   desc: string;
+  /** Small badge: the AWS product for AI cards, "Software" otherwise. */
   tag: string;
+  /** When set, the card links to this live demo tab in the playground. */
+  demo?: DemoTab;
 }
 
 interface FilterTab {
@@ -30,8 +38,9 @@ interface FilterTab {
 
 @Component({
   selector: 'en-services',
-  imports: [RevealDirective],
+  imports: [RevealDirective, TiltDirective],
   templateUrl: './services.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './services.css',
 })
 export class Services {
@@ -41,92 +50,91 @@ export class Services {
     { id: 'sw', label: 'Software' },
   ];
 
+  private readonly router = inject(Router);
+  private readonly chat = inject(ChatStateService);
+
   protected readonly active = signal<Filter>('all');
 
+  protected openDemo(s: Service): void {
+    if (s.demo) {
+      this.router.navigate(['/playground'], { queryParams: { demo: s.demo } });
+    } else {
+      this.chat.openChat(`Quiero saber más sobre: ${s.title}`);
+    }
+  }
+
+  /** Fixed order: live demos first, so visitors can try before they read. */
   protected readonly services: Service[] = [
     {
-      icon: 'lex',
+      icon: 'rekognition',
       category: 'ia',
-      title: 'Amazon Lex',
-      desc: 'Chatbots y asistentes conversacionales que atienden a tus clientes 24/7.',
-      tag: 'IA en AWS',
-    },
-    {
-      icon: 'bedrock',
-      category: 'ia',
-      title: 'Amazon Bedrock',
-      desc: 'Modelos de IA generativa integrados a tus productos y procesos.',
-      tag: 'IA en AWS',
+      title: 'Analiza imágenes automáticamente',
+      desc: 'Detecta objetos, texto y rostros en fotos y video, sin revisión manual.',
+      tag: 'Amazon Rekognition',
+      demo: 'rekognition',
     },
     {
       icon: 'polly',
       category: 'ia',
-      title: 'Amazon Polly',
-      desc: 'Voces realistas con text-to-speech para apps y contenido accesible.',
-      tag: 'IA en AWS',
-    },
-    {
-      icon: 'transcribe',
-      category: 'ia',
-      title: 'Amazon Transcribe',
-      desc: 'Conversión de voz a texto en tiempo real para notas y subtítulos.',
-      tag: 'IA en AWS',
-    },
-    {
-      icon: 'rekognition',
-      category: 'ia',
-      title: 'Amazon Rekognition',
-      desc: 'Visión por computadora para analizar imágenes y video automáticamente.',
-      tag: 'IA en AWS',
+      title: 'Dale voz a tu negocio',
+      desc: 'Voces realistas en español para apps, avisos y contenido accesible.',
+      tag: 'Amazon Polly',
+      demo: 'polly',
     },
     {
       icon: 'comprehend',
       category: 'ia',
-      title: 'Amazon Comprehend',
-      desc: 'Análisis de texto y lenguaje natural para entender a tus usuarios.',
-      tag: 'IA en AWS',
+      title: 'Entiende lo que dicen tus clientes',
+      desc: 'Mide sentimiento y detecta temas en reseñas, correos y mensajes.',
+      tag: 'Amazon Comprehend',
+      demo: 'comprehend',
+    },
+    {
+      icon: 'lex',
+      category: 'ia',
+      title: 'Atiende clientes 24/7',
+      desc: 'Chatbots que responden preguntas y capturan prospectos a cualquier hora.',
+      tag: 'Amazon Lex',
+    },
+    {
+      icon: 'bedrock',
+      category: 'ia',
+      title: 'IA generativa en tus productos',
+      desc: 'Asistentes y automatizaciones con modelos de lenguaje, integrados a tu operación.',
+      tag: 'Amazon Bedrock',
+    },
+    {
+      icon: 'transcribe',
+      category: 'ia',
+      title: 'Convierte llamadas y audios en texto',
+      desc: 'Transcripción en tiempo real para notas, minutas y subtítulos.',
+      tag: 'Amazon Transcribe',
     },
     {
       icon: 'code',
       category: 'sw',
-      title: 'Desarrollo a medida',
-      desc: 'Aplicaciones web y móviles diseñadas y construidas a tu medida.',
+      title: 'Software hecho a tu medida',
+      desc: 'Aplicaciones web y móviles diseñadas y construidas para tu negocio.',
       tag: 'Software',
     },
     {
       icon: 'cloud',
       category: 'sw',
-      title: 'Arquitectura en la nube',
-      desc: 'Infraestructura en AWS escalable, segura y lista para crecer.',
+      title: 'Infraestructura lista para crecer',
+      desc: 'Arquitectura en AWS escalable, segura y con costos bajo control.',
       tag: 'Software',
     },
     {
       icon: 'plug',
       category: 'sw',
-      title: 'Integraciones y APIs',
-      desc: 'Conectamos tus sistemas, datos y herramientas en un solo flujo.',
+      title: 'Conecta tus herramientas',
+      desc: 'Integraciones y APIs que unen tus sistemas, datos y procesos en un solo flujo.',
       tag: 'Software',
     },
-    // {
-    //   icon: 'analytics',
-    //   category: 'sw',
-    //   title: 'Datos y analítica',
-    //   desc: 'Cuadros de mando e insights accionables para decidir mejor.',
-    //   tag: 'Software',
-    // },
   ];
 
   protected readonly visible = computed<Service[]>(() => {
-    console.log('this.active', this.active)
     const f = this.active();
-    const ff = this.randomize(this.services);
-    return f === 'all' ? ff : ff.filter((s) => s.category === f);
+    return f === 'all' ? this.services : this.services.filter((s) => s.category === f);
   });
-
-  protected randomize(arr: Service[]) {
-    return arr
-    .map(value => ({ value, sort: Math.random() }))
-    .sort((a, b) => a.sort - b.sort)
-    .map(({ value }) => value)
-  }
 }

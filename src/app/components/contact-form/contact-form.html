@@ -10,6 +10,9 @@
       <header class="cf-head">
         <h3 id="cf-title">Cuéntanos tu proyecto</h3>
         <p>Te respondemos en menos de 24&nbsp;h. Solo el correo es obligatorio.</p>
+        @if (note()) {
+          <p class="cf-note" role="status">{{ note() }}</p>
+        }
       </header>
 
       <form class="cf-form" (submit)="$event.preventDefault(); submit()">
@@ -56,9 +59,9 @@
           <span>Servicio</span>
           <div class="cf-select">
             <select [value]="servicio()" (change)="servicio.set($any($event.target).value)">
-              <option value="">¿Qué te interesa?</option>
+              <option value="" [selected]="!servicio()">¿Qué te interesa?</option>
               @for (s of servicios; track s) {
-                <option [value]="s">{{ s }}</option>
+                <option [value]="s" [selected]="servicio() === s">{{ s }}</option>
               }
             </select>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -86,6 +89,10 @@
         <button type="submit" class="btn btn-primary cf-submit" [disabled]="!canSubmit()">
           {{ status() === 'sending' ? 'Enviando…' : 'Enviar mensaje' }}
         </button>
+        <p class="cf-privacy">
+          Al enviar aceptas nuestro
+          <a href="/privacidad" target="_blank" rel="noopener">Aviso de privacidad</a>.
+        </p>
       </form>
     } @else {
       <div class="cf-success" role="status">
@@ -96,7 +103,7 @@
           </svg>
         </span>
         <h3>¡Mensaje enviado!</h3>
-        <p>Gracias por escribirnos. Te contactaremos muy pronto. ☁️</p>
+        <p>Gracias por escribirnos. Te contactaremos muy pronto.</p>
         <button type="button" class="btn btn-primary" (click)="close()">Listo</button>
       </div>
     }

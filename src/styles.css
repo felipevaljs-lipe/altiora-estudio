@@ -426,3 +426,64 @@ p {
 .skip-link:focus {
   top: 0;
 }
+
+/* ---------------------------------------------------------------------------
+   Interactive motion
+   --------------------------------------------------------------------------- */
+
+/* Cursor spotlight on tilt cards (--mx / --my are set by TiltDirective) */
+[tilt] {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+[tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--sage-rgb), 0.2),
+    transparent 62%
+  );
+  transition: opacity 0.35s var(--ease);
+}
+[tilt]:hover::after {
+  opacity: 1;
+}
+
+/* Magnetic elements ease back smoothly */
+[magnetic] {
+  will-change: transform;
+}
+
+/* Page transition between routes (View Transitions API) */
+::view-transition-old(root) {
+  animation: vt-out 0.22s var(--ease) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.4s var(--ease-out) both;
+}
+/* Same-page navigations (#anchors, link cleanup): swap instantly, no fade. */
+html.vt-instant::view-transition-old(root),
+html.vt-instant::view-transition-new(root) {
+  animation: none;
+}
+@keyframes vt-out {
+  to { opacity: 0; transform: scale(0.99); }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [tilt], [magnetic] { transform: none !important; }
+  [tilt]::after { display: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

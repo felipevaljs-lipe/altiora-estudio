@@ -55,6 +55,16 @@
   margin-bottom: 0.4rem;
 }
 .cf-head p { color: var(--ink-500); font-size: 0.95rem; }
+.cf-head .cf-note {
+  margin-top: 0.75rem;
+  margin-right: -2rem; /* the header leaves room for the close button; the note doesn't need it */
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--r-sm);
+  font-size: 0.88rem;
+  color: var(--indigo-700);
+  background: var(--bg-tint);
+  border: 1px solid rgba(var(--teal-rgb), 0.2);
+}
 
 /* Form */
 .cf-form { display: flex; flex-direction: column; gap: 1rem; }
@@ -172,3 +182,11 @@
 @media (prefers-reduced-motion: reduce) {
   .cf-backdrop, .cf-dialog, .cf-check { animation: none; }
 }
+
+.cf-privacy {
+  margin-top: 0.75rem;
+  font-size: 0.78rem;
+  text-align: center;
+  color: var(--muted);
+}
+.cf-privacy a { text-decoration: underline; text-underline-offset: 3px; }

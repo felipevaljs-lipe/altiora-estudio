@@ -822,3 +822,26 @@
     transition: opacity 0.15s linear !important;
   }
 }
+
+/* Hint under the starter chips: tells visitors they can type freely */
+.hc-hint,
+.chat-hint {
+  margin: 0.15rem 0 0 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.hc-hint { color: #8fb0b0; }
+.chat-hint { color: var(--muted); }
+
+/* Privacy consent line under the chat input */
+.hc-privacy,
+.panel-privacy {
+  margin: 0;
+  padding: 0 1rem 0.65rem;
+  font-size: 0.72rem;
+  text-align: center;
+}
+.hc-privacy { color: #7f9fa0; }
+.panel-privacy { color: var(--muted); }
+.hc-privacy a,
+.panel-privacy a { text-decoration: underline; text-underline-offset: 2px; }

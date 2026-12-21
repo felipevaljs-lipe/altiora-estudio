@@ -1,0 +1,104 @@
+<section class="pv">
+  <div class="pv-inner">
+    <a class="back" routerLink="/">← Inicio</a>
+    <span class="eyebrow">Legal</span>
+    <h1>Aviso de privacidad</h1>
+
+    @if (p.isDraft) {
+      <p class="pv-draft" role="note">
+        Borrador pendiente de revisión legal. Los campos marcados con TODO deben completarse antes de publicar.
+      </p>
+    }
+
+    <p class="pv-meta">Última actualización: {{ p.updatedAt }}</p>
+
+    <h2>1. Quién es responsable de tus datos</h2>
+    <p>
+      {{ p.responsable }}, con domicilio en {{ p.domicilio }} (en adelante, "Altiora Estudio"), es
+      responsable del tratamiento de tus datos personales. Puedes escribirnos a
+      <a [href]="'mailto:' + p.email">{{ p.email }}</a>.
+    </p>
+
+    <h2>2. Qué datos recabamos</h2>
+    <ul>
+      <li>
+        <strong>Formulario de contacto:</strong> nombre, correo electrónico, servicio de interés y el
+        mensaje que escribas. Solo el correo es obligatorio.
+      </li>
+      <li>
+        <strong>Chat con Alti:</strong> los mensajes que escribes y los datos que compartes durante la
+        conversación (por ejemplo nombre, correo y servicio de interés).
+      </li>
+      <li>
+        <strong>Playground:</strong> las imágenes y los textos que ingresas para probar las demos de IA.
+      </li>
+      <li>
+        <strong>Enlaces desde nuestros productos:</strong> si llegas desde otro producto de Altiora
+        Estudio (por ejemplo, Altiora Helpdesk), el formulario puede abrirse con un mensaje y un tipo de
+        solicitud ya escritos. No se envía nada hasta que lo revisas y lo mandas.
+      </li>
+      <li>
+        <strong>Datos técnicos:</strong> como tu dirección IP, que reciben los proveedores que hacen
+        funcionar el sitio.
+      </li>
+    </ul>
+    <p>No te pedimos datos personales sensibles. Te pedimos no compartirlos en el chat ni en las demos.</p>
+
+    <h2>3. Para qué usamos tus datos</h2>
+    <ul>
+      <li>Responder tu mensaje y darte seguimiento.</li>
+      <li>Enviarte información y cotizaciones de los servicios que solicitaste.</li>
+      <li>Operar el chat y las demos del Playground.</li>
+      <li>Proteger el sitio contra abuso y mejorar el asistente.</li>
+    </ul>
+    <p>Actualmente no usamos tus datos para fines publicitarios ni los vendemos.</p>
+
+    <h2>4. Con quién se procesan</h2>
+    <p>
+      Usamos Amazon Web Services (AWS) para operar el sitio. Tus datos se procesan en servidores de AWS
+      ubicados en Estados Unidos (región us-east-1), lo que implica una transferencia internacional.
+    </p>
+    <ul>
+      <li>
+        <strong>Chat:</strong> tus mensajes se procesan con Amazon Lex y Amazon Bedrock. Los datos de
+        contacto que compartes se guardan en una base de datos de Altiora Estudio (Amazon DynamoDB) y
+        nos llegan por correo. Los mensajes del chat también quedan en registros técnicos de AWS
+        (Amazon CloudWatch).
+      </li>
+      <li>
+        <strong>Formulario:</strong> se guarda en Amazon DynamoDB y se envía por correo al equipo con
+        Amazon SES.
+      </li>
+      <li>
+        <strong>Playground:</strong> las imágenes y textos se envían a Amazon Rekognition, Polly,
+        Comprehend y Translate solo para devolverte el resultado. Altiora Estudio no guarda tus
+        imágenes ni tus textos. AWS puede tratar el contenido conforme a sus propios términos de servicio.
+      </li>
+      <li>
+        <strong>Tipografías:</strong> el sitio carga fuentes desde Google Fonts, por lo que Google puede
+        recibir tu dirección IP.
+      </li>
+    </ul>
+
+    <h2>5. Cuánto tiempo los conservamos</h2>
+    <p>{{ p.conservacion }}</p>
+
+    <h2>6. Tus derechos (ARCO)</h2>
+    <p>
+      Tienes derecho a Acceder a tus datos, Rectificarlos, Cancelarlos u Oponerte a su uso, y a revocar tu
+      consentimiento. Para ejercerlos, escribe a <a [href]="'mailto:' + p.email">{{ p.email }}</a> desde
+      el correo que nos diste, indica qué derecho quieres ejercer y a qué datos se refiere. Te
+      responderemos en un máximo de 20 días hábiles.
+    </p>
+
+    <h2>7. Cookies y rastreo</h2>
+    <p>
+      Este sitio no usa cookies de publicidad ni herramientas de analítica que te identifiquen.
+    </p>
+
+    <h2>8. Cambios a este aviso</h2>
+    <p>
+      Si cambiamos este aviso, publicaremos la nueva versión en esta página con su fecha de actualización.
+    </p>
+  </div>
+</section>

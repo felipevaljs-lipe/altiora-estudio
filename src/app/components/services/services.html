@@ -4,7 +4,7 @@
       <span class="eyebrow eyebrow--centered">Lo que hacemos</span>
       <h2>Servicios de <span class="text-grad">IA y software</span> en la nube</h2>
       <p class="lead">
-        Combinamos la inteligencia artificial de AWS con desarrollo de software a medida
+        Combinamos la inteligencia artificial con desarrollo de software a medida
         para resolver problemas reales de tu negocio.
       </p>
     </div>
@@ -28,8 +28,15 @@
       @for (s of visible(); track s.title; let i = $index) {
         <article
           class="card"
+          [class.card--demo]="s.demo"
           [attr.data-delay]="(i % 6) + 1"
+          [attr.role]="s.demo ? 'link' : 'button'"
+          tabindex="0"
+          (click)="openDemo(s)"
+          (keydown.enter)="openDemo(s)"
+          (keydown.space)="openDemo(s)"
           reveal
+          tilt
         >
           <div class="card-top">
             <span class="card-ico" [class]="'ico-' + s.category">
@@ -90,7 +97,7 @@
           <p class="card-desc">{{ s.desc }}</p>
 
           <span class="card-link" aria-hidden="true">
-            Explorar
+            {{ s.demo ? 'Probar demo' : 'Preguntar a Alti' }}
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
               <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round" />

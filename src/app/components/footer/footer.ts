@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 interface FooterCol {
   title: string;
@@ -7,8 +8,9 @@ interface FooterCol {
 
 @Component({
   selector: 'en-footer',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './footer.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './footer.css',
 })
 export class Footer {
@@ -20,10 +22,9 @@ export class Footer {
     {
       title: 'Servicios',
       links: [
-        { label: 'IA en AWS', href: '#servicios' },
-        { label: 'Software a medida', href: '#servicios' },
-        { label: 'Arquitectura en la nube', href: '#servicios' },
-        { label: 'Datos y analítica', href: '#servicios' },
+        { label: 'Qué hacemos', href: '#servicios' },
+        { label: 'Paquetes y precios', href: '#paquetes' },
+        { label: 'Proyectos', href: '#proyectos' },
       ],
     },
     {
@@ -34,11 +35,5 @@ export class Footer {
         { label: 'Contacto', href: '#contacto' },
       ],
     },
-  ];
-
-  protected readonly socials = [
-    { label: 'GitHub', href: 'https://github.com', icon: 'github' },
-    { label: 'LinkedIn', href: 'https://linkedin.com', icon: 'linkedin' },
-    { label: 'X', href: 'https://x.com', icon: 'x' },
   ];
 }

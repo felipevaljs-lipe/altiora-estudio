@@ -15,14 +15,17 @@
           Usa el chat — Alti te escucha y conectamos enseguida.
         </p>
         <div class="cta-actions">
-          <a class="btn btn-primary" href="#inicio">
+          <button type="button" class="btn btn-primary" (click)="talkToAlti()" magnetic>
             Hablar con Alti
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
                     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-          </a>
-          <button type="button" class="btn btn-light" (click)="formOpen.set(true)">
+          </button>
+          <button type="button" class="btn btn-light" (click)="ui.bookCall()">
+            Agendar una llamada
+          </button>
+          <button type="button" class="btn btn-light" (click)="ui.open()">
             o escríbenos
           </button>
         </div>
@@ -30,7 +33,7 @@
     </div>
   </div>
 
-  @if (formOpen()) {
-    <en-contact-form (closed)="formOpen.set(false)" />
+  @if (ui.isOpen()) {
+    <en-contact-form (closed)="ui.close()" />
   }
 </section>

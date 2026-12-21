@@ -78,3 +78,43 @@
     gap: 1.5rem;
   }
 }
+
+/* Scroll-driven: the line draws itself and each step pops in as you scroll.
+   Supported browsers only; others keep the static line above. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Own stacking context so the drawn line can sit BEHIND the step circles
+       (each .step is a stacking layer because of the reveal effect). */
+    .timeline { isolation: isolate; }
+    .timeline::after {
+      content: "";
+      z-index: -1;
+      position: absolute;
+      top: 27px;
+      left: 6%;
+      right: 6%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--indigo-500), var(--violet-500), var(--cyan-400));
+      transform-origin: left center;
+      animation: draw-line linear both;
+      animation-timeline: view();
+      animation-range: entry 25% cover 55%;
+    }
+    .step-num {
+      animation: pop-step linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+    @keyframes draw-line {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+    @keyframes pop-step {
+      from { transform: scale(0.55) rotate(-24deg); opacity: 0.2; }
+      to   { transform: none; opacity: 1; }
+    }
+  }
+}
+@media (max-width: 860px) {
+  .timeline::after { display: none; }
+}

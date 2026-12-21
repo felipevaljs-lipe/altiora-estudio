@@ -14,8 +14,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 REGION="us-east-1"
-BUCKET="estudioai-229975483756-us-east-1-an"
-DIST_ID="${DIST_ID:-}"   # export DIST_ID=EXXXX': your CloudFront distribution id
+# The bucket CloudFront distribution E5K6ZL0LSO4AE (altioraestudio.com) serves from.
+BUCKET="altioraestudio.com"
+DIST_ID="${DIST_ID:-E5K6ZL0LSO4AE}"   # altioraestudio.com distribution
 
 echo "==> 1. Production build"
 npm run build

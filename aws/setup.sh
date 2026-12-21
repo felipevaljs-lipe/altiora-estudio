@@ -72,7 +72,7 @@ LAMBDA_ENV="Variables={LEADS_TABLE=$TABLE_NAME,BEDROCK_MODEL_ID=amazon.nova-micr
 aws lambda create-function \
   --region "$REGION" \
   --function-name "$FUNCTION_NAME" \
-  --runtime nodejs20.x \
+  --runtime nodejs24.x \
   --handler index.handler \
   --role "arn:aws:iam::${ACCOUNT_ID}:role/${ROLE_NAME}" \
   --zip-file fileb://aws/lambda.zip \

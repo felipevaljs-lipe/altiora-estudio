@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RevealDirective } from '../../directives/reveal.directive';
 
 interface FaqItem {
@@ -10,6 +10,7 @@ interface FaqItem {
   selector: 'en-faq',
   imports: [RevealDirective],
   templateUrl: './faq.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './faq.css',
 })
 export class Faq {

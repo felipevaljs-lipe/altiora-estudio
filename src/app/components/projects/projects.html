@@ -1,0 +1,54 @@
+<section class="section section--tint" id="proyectos">
+  <div class="container">
+    <div class="section-head" reveal>
+      <span class="eyebrow eyebrow--centered">Nuestro trabajo</span>
+      <h2>Proyectos que <span class="text-grad">hemos construido</span></h2>
+      <p class="lead">
+        Productos y demos diseñados y desarrollados por nosotros.
+      </p>
+    </div>
+
+    <div class="projects-grid">
+      @for (p of projects; track p.name; let i = $index) {
+        <article class="project" [attr.data-delay]="i + 1" reveal tilt>
+          @if (p.cover) {
+            <div class="project-cover">
+              <img [src]="p.cover" [alt]="p.coverAlt ?? ''" width="1344" height="756" loading="lazy" />
+            </div>
+          } @else {
+            <div class="project-logo">
+              <img [src]="p.logo" [alt]="p.name + ' logo'" loading="lazy" />
+            </div>
+          }
+
+          <div class="project-body">
+            <div class="project-meta">
+              <span class="project-tagline">{{ p.tagline }}</span>
+              @if (p.badge) {
+                <span class="project-badge">{{ p.badge }}</span>
+              }
+            </div>
+            <h3 class="project-name">{{ p.name }}</h3>
+            <p class="project-desc">{{ p.desc }}</p>
+
+            <div class="project-tags">
+              @for (tag of p.tags; track tag) {
+                <span class="project-tag">{{ tag }}</span>
+              }
+            </div>
+
+            <a class="project-link" [href]="p.url" target="_blank" rel="noopener noreferrer">
+              {{ p.urlLabel }}
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+
+          <span class="project-glow" aria-hidden="true"></span>
+        </article>
+      }
+    </div>
+  </div>
+</section>

@@ -1,5 +1,6 @@
-import { Component, HostListener, computed, signal } from '@angular/core';
+import { Component, HostListener, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { MagneticDirective } from '../../directives/magnetic.directive';
 
 interface NavLink {
   label: string;
@@ -8,8 +9,9 @@ interface NavLink {
 
 @Component({
   selector: 'en-header',
-  imports: [RouterLink],
+  imports: [RouterLink, MagneticDirective],
   templateUrl: './header.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './header.css',
 })
 export class Header {
@@ -19,6 +21,7 @@ export class Header {
 
   protected readonly links: NavLink[] = [
     { label: 'Servicios', href: '#servicios' },
+    { label: 'Paquetes', href: '#paquetes' },
     { label: 'Enfoque', href: '#enfoque' },
     { label: 'Preguntas', href: '#preguntas' }
   ];

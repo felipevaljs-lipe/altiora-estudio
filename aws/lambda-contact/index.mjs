@@ -13,6 +13,8 @@ import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 
 const REGION = process.env.AWS_REGION || 'us-east-1';
+// How long leads are kept before DynamoDB deletes them (must match the privacy notice).
+const RETENTION_DAYS = Number(process.env.RETENTION_DAYS || 730);
 const TABLE_NAME = process.env.LEADS_TABLE || 'EstudioNubeLeads';
 const SES_FROM = process.env.SES_FROM;
 const SES_TO = process.env.SES_TO;
@@ -96,6 +98,9 @@ export const handler = async (event) => {
     intent: 'ContactForm',
     sessionId: null,
     locale: null,
+
+    // Auto-delete after the retention period (DynamoDB TTL on `ttl`, epoch seconds).
+    ttl: Math.floor(Date.now() / 1000) + RETENTION_DAYS * 86400,
   };
 
   try {

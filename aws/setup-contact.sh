@@ -58,7 +58,7 @@ echo "==> 4. Creating/updating the Lambda: $FUNCTION_NAME"
 aws lambda create-function \
   --region "$REGION" \
   --function-name "$FUNCTION_NAME" \
-  --runtime nodejs20.x \
+  --runtime nodejs24.x \
   --handler index.handler \
   --role "arn:aws:iam::${ACCOUNT_ID}:role/${ROLE_NAME}" \
   --zip-file fileb://aws/lambda-contact.zip \
@@ -86,6 +86,10 @@ else
   echo "   reusing API: $API_ID"
 fi
 
+echo "==> 5b. Throttling (1 req/s, burst 3) so the public form cannot be spammed"
+aws apigatewayv2 update-stage --region "$REGION" --api-id "$API_ID" --stage-name '$default' \
+  --default-route-settings "ThrottlingRateLimit=1,ThrottlingBurstLimit=3" >/dev/null \
+  && echo "   throttle set."
 echo "==> 6. Allowing API Gateway to invoke the Lambda"
 aws lambda add-permission \
   --region "$REGION" \

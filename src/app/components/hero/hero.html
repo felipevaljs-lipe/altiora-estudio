@@ -1,5 +1,6 @@
 <section class="hero" id="inicio">
-  <div class="hero-bg" aria-hidden="true">
+  <div class="hero-bg" [class.has-shader]="shader()" aria-hidden="true">
+    <en-hero-canvas (ready)="shader.set(true)" />
     <div class="grid-fade"></div>
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -10,19 +11,22 @@
     <div class="hero-copy">
       <h1>
         IA y software<br />
-        <span class="text-grad">a tu medida</span>
+        <span class="text-grad" scramble>a tu medida</span>
       </h1>
       <p class="hero-sub">
         Chatbots, apps web, landing pages, APIs e integraciones de IA.
         Cuéntanos tu proyecto y te decimos cómo lo construimos.
       </p>
-      <a class="hero-playground" routerLink="/playground">
-        Prueba nuestras IA
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2"
+      <div class="hero-actions">
+      <a class="hero-playground" routerLink="/playground" magnetic>
+        <span class="hero-playground__text">Prueba nuestras IA</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2"
                 stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </a>
+        <button type="button" class="hero-book" (click)="contact.bookCall()">Agendar una llamada</button>
+      </div>
     </div>
 
     <div class="hero-visual">

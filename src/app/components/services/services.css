@@ -158,6 +158,23 @@
   transform: translateX(0);
 }
 
+/* Cards that link to a live demo in the playground */
+.card--demo {
+  cursor: pointer;
+}
+.card--demo .card-link {
+  opacity: 1;
+  transform: translateX(0);
+  color: var(--indigo-600);
+}
+.card--demo:focus-visible {
+  outline: 2px solid var(--indigo-600);
+  outline-offset: 3px;
+}
+.card--demo:hover {
+  border-color: var(--indigo-600);
+}
+
 .card-glow {
   position: absolute;
   width: 220px;

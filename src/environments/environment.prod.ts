@@ -25,7 +25,12 @@ export const environment = {
     apiUrl: 'https://aczif5jdtg.execute-api.us-east-1.amazonaws.com/contact',
     email: 'hola@altioraestudio.com',
   },
+  booking: {
+    // Scheduling page (Cal.com, Calendly...). Empty = the "Agendar una llamada"
+    // button opens the contact form with a prefilled message instead.
+    url: '',
+  },
   playground: {
-    apiUrl: '',
+    apiUrl: 'https://yremi6fpac.execute-api.us-east-1.amazonaws.com',
   },
 };

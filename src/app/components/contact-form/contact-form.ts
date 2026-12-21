@@ -7,7 +7,10 @@ import {
   inject,
   output,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
+import { SERVICE_OPTIONS } from '../packages/packages.config';
+import { ContactUiService } from '../../services/contact-ui.service';
 import { ContactPayload, ContactService } from '../../services/contact.service';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
@@ -16,6 +19,7 @@ type Status = 'idle' | 'sending' | 'sent' | 'error';
   selector: 'en-contact-form',
   imports: [],
   templateUrl: './contact-form.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './contact-form.css',
 })
 export class ContactForm {
@@ -24,18 +28,15 @@ export class ContactForm {
 
   private readonly contact = inject(ContactService);
 
-  protected readonly servicios = [
-    'IA en AWS',
-    'Software a medida',
-    'Arquitectura en la nube',
-    'Datos y analítica',
-    'Otro',
-  ];
+  private readonly ui = inject(ContactUiService);
+  protected readonly note = this.ui.note;
+
+  protected readonly servicios = SERVICE_OPTIONS;
 
   protected readonly nombre = signal('');
   protected readonly email = signal('');
-  protected readonly servicio = signal('');
-  protected readonly mensaje = signal('');
+  protected readonly servicio = signal(this.ui.servicio());
+  protected readonly mensaje = signal(this.ui.mensaje());
   protected readonly website = signal(''); // honeypot
 
   protected readonly status = signal<Status>('idle');

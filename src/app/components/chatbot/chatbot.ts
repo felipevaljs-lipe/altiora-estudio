@@ -10,6 +10,8 @@ import {
   effect,
   inject,
   signal,
+  untracked,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ChatStateService } from '../../services/chat-state.service';
 import { LexService } from '../../services/lex.service';
@@ -27,6 +29,7 @@ import { LexService } from '../../services/lex.service';
   selector: 'en-chatbot',
   imports: [],
   templateUrl: './chatbot.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './chatbot.css',
 })
 export class Chatbot implements OnInit, OnDestroy {
@@ -66,6 +69,14 @@ export class Chatbot implements OnInit, OnDestroy {
 
     // When the shared panel opens (e.g. the hero triggered it), the widget
     // instance scrolls to the latest message and focuses its input.
+    effect(() => {
+      const pending = this.chat.pendingMessage();
+      if (this.mode === 'widget' && this.chat.panelOpen() && pending) {
+        this.chat.pendingMessage.set(null);
+        untracked(() => void this.send(pending));
+      }
+    });
+
     effect(() => {
       if (this.mode === 'widget' && this.chat.panelOpen()) {
         setTimeout(() => {
@@ -167,7 +178,7 @@ export class Chatbot implements OnInit, OnDestroy {
     if (this.chat.limitReached()) {
       this.chat.addMessage({
         role: 'bot',
-        text: 'Para no saturar el chat, mejor sigamos por correo: hola@altioraestudio.com. ¡Con gusto te atendemos! ☁️',
+        text: 'Para no saturar el chat, mejor sigamos por correo: hola@altioraestudio.com. ¡Con gusto te atendemos!',
       });
       this.scrollToBottom();
       return;

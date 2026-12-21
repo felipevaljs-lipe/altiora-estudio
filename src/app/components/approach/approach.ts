@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RevealDirective } from '../../directives/reveal.directive';
 
 interface Step {
@@ -11,6 +11,7 @@ interface Step {
   selector: 'en-approach',
   imports: [RevealDirective],
   templateUrl: './approach.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './approach.css',
 })
 export class Approach {

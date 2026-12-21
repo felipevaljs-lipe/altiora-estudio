@@ -1,7 +1,7 @@
 <section class="pg">
   <div class="pg-inner">
     <header class="pg-head">
-      <a class="back" href="/">← Inicio</a>
+      <a class="back" routerLink="/">← Inicio</a>
       <span class="eyebrow">Playground</span>
       <h1>Prueba nuestras <span class="text-grad">IA de AWS</span></h1>
       <p class="pg-sub">
@@ -11,14 +11,242 @@
     </header>
 
     @if (!configured) {
-      <p class="pg-notice">El playground estará disponible muy pronto. 🚧</p>
+      <p class="pg-notice">El playground estará disponible muy pronto.</p>
     } @else {
-      <div class="pg-grid">
 
-        <!-- Polly -->
-        <article class="demo">
+      <!-- Tabs -->
+      <div class="pg-tabs" role="tablist" aria-label="Servicios de IA">
+        @for (t of tabs; track t.id) {
+          <button type="button" class="pg-tab" role="tab"
+                  [class.active]="activeTab() === t.id"
+                  [attr.aria-selected]="activeTab() === t.id"
+                  (click)="activeTab.set(t.id)">
+            <span class="pg-tab-ico" aria-hidden="true">{{ t.icon }}</span>
+            {{ t.label }}
+          </button>
+        }
+      </div>
+
+      <!-- Rekognition (default) -->
+      @if (activeTab() === 'rekognition') {
+        <article class="demo demo--single">
           <div class="demo-head">
-            <span class="demo-ico" aria-hidden="true">🔊</span>
+            <div>
+              <h2>Visión por computadora</h2>
+              <p>Amazon Rekognition detecta objetos, escenas y rostros en una imagen.</p>
+            </div>
+          </div>
+
+          <p class="demo-note">
+            Tu imagen se envía a AWS solo para analizarla y no la guardamos. Evita subir fotos de otras
+            personas sin su permiso. Más en el
+            <a href="/privacidad" target="_blank" rel="noopener">Aviso de privacidad</a>.
+          </p>
+
+          <div class="rek-upload">
+            <label class="rek-drop">
+              <input type="file" accept="image/*" (change)="onRekFile($event)" hidden />
+              @if (rekImageUrl(); as img) {
+                <img class="rek-preview" [src]="img" alt="Imagen a analizar" />
+              } @else {
+                <span class="rek-drop-hint">
+                  Haz clic para subir una imagen (JPG o PNG, máx. 4 MB)
+                </span>
+              }
+            </label>
+          </div>
+
+          <div class="demo-actions">
+            <button type="button" class="btn btn-primary" (click)="analyzeImage()"
+                    [disabled]="rekLoading() || !rekImageUrl()">
+              {{ rekLoading() ? 'Analizando…' : 'Analizar imagen' }}
+            </button>
+            <button type="button" class="btn btn-ghost" (click)="tryRekSample()"
+                    [disabled]="rekLoading()">
+              Probar con ejemplo
+            </button>
+          </div>
+
+          @if (rekError()) { <p class="demo-error">{{ rekError() }}</p> }
+
+          @if (rekResult(); as r) {
+            <div class="insights">
+
+              <!-- Top summary stats -->
+              <div class="ins-stats">
+                <div class="ins-stat">
+                  <span class="ins-stat-label">Objetos</span>
+                  <span class="ins-stat-value">{{ r.labels.length }}</span>
+                </div>
+                <div class="ins-stat">
+                  <span class="ins-stat-label">Rostros</span>
+                  <span class="ins-stat-value">{{ r.faceCount }}</span>
+                </div>
+                <div class="ins-stat">
+                  <span class="ins-stat-label">Contenido</span>
+                  <span class="comp-pill" [class]="r.moderation.length ? 's-negative' : 's-positive'">
+                    {{ r.moderation.length ? 'Revisar' : 'Seguro' }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Labels with confidence -->
+              @if (r.labels.length) {
+                <div class="ins-block">
+                  <span class="ins-block-title">Objetos y escenas</span>
+                  <div class="bars">
+                    @for (l of r.labels; track l.name) {
+                      <div class="bar-row">
+                        <span class="bar-label">
+                          {{ l.name }}@if (l.instances > 1) { <em class="bar-count">×{{ l.instances }}</em> }
+                        </span>
+                        <span class="bar-track">
+                          <span class="bar-fill b-positive" [style.width]="pct(l.confidence)"></span>
+                        </span>
+                        <span class="bar-pct">{{ pct(l.confidence) }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- Top face: full emotion breakdown -->
+              @if (r.faces.length && r.faces[0].emotions.length) {
+                <div class="ins-block">
+                  <span class="ins-block-title">Emociones del rostro principal</span>
+                  <div class="bars">
+                    @for (e of r.faces[0].emotions; track e.type) {
+                      <div class="bar-row">
+                        <span class="bar-label">{{ emotionLabel(e.type) }}</span>
+                        <span class="bar-track">
+                          <span class="bar-fill b-mixed" [style.width]="emotionPct(e.confidence)"></span>
+                        </span>
+                        <span class="bar-pct">{{ emotionPct(e.confidence) }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- Faces table -->
+              @if (r.faces.length) {
+                <div class="ins-block">
+                  <span class="ins-block-title">Rostros detectados: {{ r.faceCount }}</span>
+                  <table class="ent-table">
+                    <thead>
+                      <tr><th>#</th><th>Edad</th><th>Género</th><th>Emoción</th><th>Sonríe</th><th>Lentes</th></tr>
+                    </thead>
+                    <tbody>
+                      @for (f of r.faces; track $index) {
+                        <tr>
+                          <td>{{ $index + 1 }}</td>
+                          <td>{{ f.ageLow }}–{{ f.ageHigh }}</td>
+                          <td>{{ genderLabel(f.gender) }}</td>
+                          <td>{{ emotionLabel(f.emotion) }}</td>
+                          <td>{{ f.smile ? 'Sí' : 'No' }}</td>
+                          <td>{{ f.eyeglasses || f.sunglasses ? 'Sí' : 'No' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+
+              <!-- Detected text (OCR) -->
+              @if (r.textLines.length) {
+                <div class="ins-block">
+                  <span class="ins-block-title">Texto en la imagen</span>
+                  <div class="phrase-cloud">
+                    @for (t of r.textLines; track $index) {
+                      <span class="phrase">{{ t.text }}</span>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- Dominant colors + image quality -->
+              @if (r.dominantColors.length) {
+                <div class="ins-block">
+                  <span class="ins-block-title">Colores dominantes</span>
+                  <div class="color-row">
+                    @for (c of r.dominantColors; track c.hex) {
+                      <span class="swatch" [style.background]="c.hex"
+                            [title]="(c.name || c.hex) + ' · ' + pct(c.pct)"></span>
+                    }
+                  </div>
+                  <div class="quality-row">
+                    <span class="quality-item">Brillo <em>{{ qualityPct(r.quality.brightness) }}</em></span>
+                    <span class="quality-item">Nitidez <em>{{ qualityPct(r.quality.sharpness) }}</em></span>
+                    <span class="quality-item">Contraste <em>{{ qualityPct(r.quality.contrast) }}</em></span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </article>
+      }
+
+      <!-- Translate + voice -->
+      @if (activeTab() === 'translate') {
+        <article class="demo demo--single">
+          <div class="demo-head">
+            <div>
+              <h2>Traducción con voz</h2>
+              <p>Amazon Translate + Polly: escribe en español y elige un idioma para escucharlo.</p>
+            </div>
+          </div>
+
+          <textarea
+            [value]="trText()"
+            (input)="onTrTextChange($any($event.target).value)"
+            [attr.maxlength]="maxChars"
+            rows="2"
+            placeholder="Escribe algo en español…"
+            aria-label="Texto en español para traducir"
+          ></textarea>
+
+          <div class="samples">
+            <label class="samples-label" for="tr-sample">Prueba:</label>
+            <select id="tr-sample" class="sample-select"
+                    (change)="onTrTextChange($any($event.target).value); $any($event.target).selectedIndex = 0">
+              <option value="" disabled selected>Elige un ejemplo…</option>
+              @for (s of trSamples; track $index) {
+                <option [value]="s.text">{{ s.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="voice-toggle" role="group" aria-label="Traducir a">
+            <span class="samples-label">Traducir a:</span>
+            @for (l of targetLangs; track l.code) {
+              <button type="button" class="vchip"
+                      [class.active]="trTarget() === l.code"
+                      [disabled]="trLoading() || !trText().trim()"
+                      (click)="pickLang(l.code)">{{ l.label }}</button>
+            }
+          </div>
+
+          @if (trLoading()) {
+            <div class="tr-block tr-block--out">
+              <span class="tr-label">Traduciendo…</span>
+              <p class="tr-text tr-text--loading">●●●</p>
+            </div>
+          } @else if (trResult(); as t) {
+            <div class="tr-block tr-block--out">
+              <span class="tr-label">{{ t.label }}</span>
+              <p class="tr-text">{{ t.translated }}</p>
+              <audio waveform class="demo-audio" [src]="t.audioUrl" controls autoplay></audio>
+            </div>
+          }
+
+          @if (trError()) { <p class="demo-error">{{ trError() }}</p> }
+        </article>
+      }
+
+      <!-- Polly -->
+      @if (activeTab() === 'polly') {
+        <article class="demo demo--single">
+          <div class="demo-head">
             <div>
               <h2>Texto a voz</h2>
               <p>Amazon Polly convierte tu texto en voz natural.</p>
@@ -34,24 +262,44 @@
             aria-label="Texto para convertir a voz"
           ></textarea>
 
+          <div class="samples">
+            <label class="samples-label" for="polly-sample">Prueba:</label>
+            <select id="polly-sample" class="sample-select"
+                    (change)="pollyText.set($any($event.target).value); $any($event.target).selectedIndex = 0">
+              <option value="" disabled selected>Elige un ejemplo…</option>
+              @for (s of pollySamples; track $index) {
+                <option [value]="s.text">{{ s.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="voice-toggle" role="group" aria-label="Elegir voz">
+            <span class="samples-label">Voz:</span>
+            <button type="button" class="vchip" [class.active]="voice() === 'female'"
+                    (click)="voice.set('female')">Lucía</button>
+            <button type="button" class="vchip" [class.active]="voice() === 'male'"
+                    (click)="voice.set('male')">Sergio</button>
+          </div>
+
           <div class="demo-actions">
             <button type="button" class="btn btn-primary" (click)="speak()"
                     [disabled]="pollyLoading() || !pollyText().trim()">
-              {{ pollyLoading() ? 'Generando…' : '🔊 Escuchar' }}
+              {{ pollyLoading() ? 'Generando…' : 'Escuchar' }}
             </button>
             <span class="count">{{ pollyText().length }}/{{ maxChars }}</span>
           </div>
 
           @if (pollyError()) { <p class="demo-error">{{ pollyError() }}</p> }
           @if (audioUrl()) {
-            <audio class="demo-audio" [src]="audioUrl()" controls autoplay></audio>
+            <audio waveform class="demo-audio" [src]="audioUrl()" controls autoplay></audio>
           }
         </article>
+      }
 
-        <!-- Comprehend -->
-        <article class="demo">
+      <!-- Comprehend -->
+      @if (activeTab() === 'comprehend') {
+        <article class="demo demo--single">
           <div class="demo-head">
-            <span class="demo-ico" aria-hidden="true">🧠</span>
             <div>
               <h2>Análisis de texto</h2>
               <p>Amazon Comprehend detecta sentimiento, idioma y entidades.</p>
@@ -67,10 +315,21 @@
             aria-label="Texto para analizar"
           ></textarea>
 
+          <div class="samples">
+            <label class="samples-label" for="comp-sample">Prueba:</label>
+            <select id="comp-sample" class="sample-select"
+                    (change)="compText.set($any($event.target).value); $any($event.target).selectedIndex = 0">
+              <option value="" disabled selected>Elige un ejemplo…</option>
+              @for (s of compSamples; track $index) {
+                <option [value]="s.text">{{ s.label }}</option>
+              }
+            </select>
+          </div>
+
           <div class="demo-actions">
             <button type="button" class="btn btn-primary" (click)="analyze()"
                     [disabled]="compLoading() || !compText().trim()">
-              {{ compLoading() ? 'Analizando…' : '🧠 Analizar' }}
+              {{ compLoading() ? 'Analizando…' : 'Analizar' }}
             </button>
             <span class="count">{{ compText().length }}/{{ maxChars }}</span>
           </div>
@@ -78,34 +337,82 @@
           @if (compError()) { <p class="demo-error">{{ compError() }}</p> }
 
           @if (compResult(); as r) {
-            <div class="comp-result">
-              <div class="comp-row">
-                <span class="comp-label">Sentimiento</span>
-                <span class="comp-pill" [class]="'s-' + r.sentiment.toLowerCase()">{{ sentimentLabel() }}</span>
+            <div class="insights">
+              <!-- Top stats -->
+              <div class="ins-stats">
+                <div class="ins-stat">
+                  <span class="ins-stat-label">Sentimiento</span>
+                  <span class="comp-pill" [class]="'s-' + r.sentiment.toLowerCase()">{{ sentimentLabel() }}</span>
+                </div>
+                <div class="ins-stat">
+                  <span class="ins-stat-label">Idioma</span>
+                  <span class="ins-stat-value">
+                    {{ langName(r.language) }}
+                    @if (r.languageConfidence) { <em>{{ pct(r.languageConfidence) }}</em> }
+                  </span>
+                </div>
+                <div class="ins-stat">
+                  <span class="ins-stat-label">Palabras</span>
+                  <span class="ins-stat-value">{{ r.wordCount }}</span>
+                </div>
               </div>
-              <div class="comp-row">
-                <span class="comp-label">Idioma</span>
-                <span class="comp-value">{{ r.language }}</span>
+
+              <!-- Sentiment breakdown bars -->
+              <div class="ins-block">
+                <span class="ins-block-title">Desglose de sentimiento</span>
+                <div class="bars">
+                  @for (row of scoreRows(); track row.key) {
+                    <div class="bar-row">
+                      <span class="bar-label">{{ row.label }}</span>
+                      <span class="bar-track">
+                        <span class="bar-fill" [class]="'b-' + row.key" [style.width]="pct(row.value)"></span>
+                      </span>
+                      <span class="bar-pct">{{ pct(row.value) }}</span>
+                    </div>
+                  }
+                </div>
               </div>
-              @if (r.entities.length) {
-                <div class="comp-row comp-row--col">
-                  <span class="comp-label">Entidades</span>
-                  <div class="comp-entities">
-                    @for (e of r.entities; track e.text) {
-                      <span class="comp-entity" [title]="e.type">{{ e.text }} <em>{{ e.type }}</em></span>
+
+              <!-- Key phrases -->
+              @if (r.keyPhrases.length) {
+                <div class="ins-block">
+                  <span class="ins-block-title">Frases clave</span>
+                  <div class="phrase-cloud">
+                    @for (p of r.keyPhrases; track p.text) {
+                      <span class="phrase">{{ p.text }}</span>
                     }
                   </div>
+                </div>
+              }
+
+              <!-- Entities table -->
+              @if (r.entities.length) {
+                <div class="ins-block">
+                  <span class="ins-block-title">Entidades detectadas</span>
+                  <table class="ent-table">
+                    <thead>
+                      <tr><th>Texto</th><th>Tipo</th><th>Confianza</th></tr>
+                    </thead>
+                    <tbody>
+                      @for (e of r.entities; track e.text) {
+                        <tr>
+                          <td>{{ e.text }}</td>
+                          <td><span class="ent-type">{{ e.type }}</span></td>
+                          <td class="ent-score">{{ pct(e.score) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
                 </div>
               }
             </div>
           }
         </article>
-
-      </div>
+      }
 
       <div class="pg-cta">
         <p>¿Quieres algo así en tu producto?</p>
-        <a class="btn btn-primary" href="/#contacto">Hablemos de tu proyecto</a>
+        <a class="btn btn-primary" routerLink="/" fragment="contacto">Hablemos de tu proyecto</a>
       </div>
     }
   </div>

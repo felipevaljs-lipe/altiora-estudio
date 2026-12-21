@@ -100,20 +100,48 @@ h1 {
 .hero-playground {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-weight: 600;
-  font-size: 0.98rem;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1rem;
   color: #fff;
-  padding: 0.5rem 0;
-  border-bottom: 2px solid rgba(119, 172, 162, 0.6);
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(119, 172, 162, 0.14));
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.45);
   width: fit-content;
-  transition: gap 0.2s var(--ease), border-color 0.2s var(--ease);
+  max-width: 100%;
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease),
+              box-shadow 0.2s var(--ease), background 0.2s var(--ease);
   animation: fade-up 0.7s var(--ease-out) 0.18s both;
 }
 .hero-playground:hover {
-  gap: 0.75rem;
-  border-color: #F4E9CD;
+  transform: translateY(-2px);
+  border-color: #22d3ee;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.3), rgba(119, 172, 162, 0.22));
+  box-shadow: 0 10px 30px rgba(34, 211, 238, 0.3);
 }
+.hero-playground:hover svg { transform: translateX(3px); }
+.hero-playground svg { transition: transform 0.2s var(--ease); flex-shrink: 0; }
+.hero-playground__text { line-height: 1.2; }
+
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.25rem;
+}
+.hero-book {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #cfe1de;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(207, 225, 222, 0.4);
+  transition: color 0.2s var(--ease), text-decoration-color 0.2s var(--ease);
+}
+.hero-book:hover { color: #fff; text-decoration-color: #fff; }
 
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(18px); }
@@ -188,6 +216,7 @@ h1 {
     flex-shrink: 0;
     gap: 0.85rem;
   }
+  .hero-actions { justify-content: center; }
   .hero-visual {
     order: 2;
     flex: 1;            /* take all remaining vertical space */
@@ -202,6 +231,8 @@ h1 {
 }
 
 @media (max-width: 640px) {
+  /* The chat needs the room; booking is still offered in the final CTA */
+  .hero-book { display: none; }
   /* Shrink the headline so the chat gets the lion's share of the screen */
   .hero h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
   .hero-sub {

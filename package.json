@@ -23,25 +23,25 @@
   "private": true,
   "packageManager": "npm@10.9.0",
   "dependencies": {
-    "@angular/common": "^21.1.0",
-    "@angular/compiler": "^21.1.0",
-    "@angular/core": "^21.1.0",
-    "@angular/forms": "^21.1.0",
-    "@angular/platform-browser": "^21.1.0",
-    "@angular/router": "^21.1.0",
-    "@aws-sdk/client-cognito-identity": "3.1153.0",
-    "@aws-sdk/client-lex-runtime-v2": "3.1153.0",
-    "@aws-sdk/credential-provider-cognito-identity": "3.972.74",
-    "@aws-sdk/credential-providers": "3.1153.0",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@aws-sdk/client-cognito-identity": "3.1194.0",
+    "@aws-sdk/client-lex-runtime-v2": "3.1194.0",
+    "@aws-sdk/credential-provider-cognito-identity": "3.973.2",
+    "@aws-sdk/credential-providers": "3.1194.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@angular/build": "^21.1.0",
-    "@angular/cli": "^21.1.0",
-    "@angular/compiler-cli": "^21.1.0",
-    "jsdom": "^27.1.0",
-    "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "jsdom": "^31.3.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

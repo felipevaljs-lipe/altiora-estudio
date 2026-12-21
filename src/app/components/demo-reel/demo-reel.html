@@ -1,0 +1,68 @@
+<section class="section reel" id="demo">
+  <div class="reel-bg" aria-hidden="true"></div>
+  <div class="container reel-grid">
+    <div class="reel-copy" reveal>
+      <span class="eyebrow eyebrow--light">Míralo en acción</span>
+      <h2>Así atiende Alti a tus clientes</h2>
+      <p class="reel-lead">
+        Un asistente que conversa en español, resuelve dudas y deja los datos del prospecto listos para ti.
+      </p>
+      <ul class="reel-list">
+        <li>Responde preguntas frecuentes a cualquier hora</li>
+        <li>Captura nombre, correo y servicio de interés</li>
+        <li>Te avisa por correo de cada prospecto nuevo</li>
+      </ul>
+      <div class="reel-actions">
+        <button type="button" class="btn btn-primary" (click)="tryChat()" magnetic>
+          Pruébalo ahora
+        </button>
+        <a class="btn btn-light" routerLink="/playground">Ver demos de IA</a>
+      </div>
+    </div>
+
+    <figure class="reel-stage" #stage reveal data-delay="2">
+      <div class="reel-device">
+        @if (hasVideo) {
+          <video
+            #clip
+            class="reel-video"
+            muted
+            loop
+            playsinline
+            preload="none"
+            [attr.poster]="video.poster || null"
+            aria-label="Demostración del asistente Alti"
+          >
+            @if (video.webm) { <source [src]="video.webm" type="video/webm" /> }
+            @if (video.mp4) { <source [src]="video.mp4" type="video/mp4" /> }
+          </video>
+        } @else {
+          <div class="reel-chat" aria-label="Conversación de ejemplo con Alti">
+            <div class="reel-chat-head">
+              <span class="reel-dot"></span>
+              <span>Alti</span>
+              <em>En línea</em>
+            </div>
+            <div class="reel-chat-body">
+              @for (m of shown(); track $index) {
+                @if (m.role === 'lead') {
+                  <div class="reel-lead-card">
+                    <strong>Datos registrados</strong>
+                    <span>Servicio: Chatbot con IA</span>
+                    <span>Aviso enviado al equipo</span>
+                  </div>
+                } @else {
+                  <div class="reel-bubble" [class.out]="m.role === 'user'">{{ m.text }}</div>
+                }
+              }
+              @if (typing()) {
+                <div class="reel-bubble typing" aria-hidden="true"><span></span><span></span><span></span></div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      <figcaption>Conversación de ejemplo</figcaption>
+    </figure>
+  </div>
+</section>

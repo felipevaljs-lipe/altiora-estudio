@@ -18,7 +18,7 @@
         </svg>
       </span>
       <div class="hc-id">
-        <span class="hc-name">Alti · Asistente</span>
+        <span class="hc-name">Alti</span>
         <span class="hc-status">
           <span class="hc-dot" [class.online]="lex.online()" aria-hidden="true"></span>
           {{ lex.online() ? 'Online' : '' }}
@@ -49,6 +49,14 @@
           }
         </div>
       }
+      @if (chat.showSuggestions()) {
+        <div class="hc-qr hc-suggest" role="group" aria-label="Preguntas sugeridas">
+          @for (q of chat.suggestions; track q.label) {
+            <button type="button" class="hc-qr-btn" (click)="send(q.message)">{{ q.label }}</button>
+          }
+        </div>
+        <p class="hc-hint">O escribe tu pregunta con tus propias palabras.</p>
+      }
       @if (sending()) {
         <div class="hc-bubble in typing" aria-label="Alti está escribiendo">
           <span></span><span></span><span></span>
@@ -56,7 +64,6 @@
       }
       @if (lead()) {
         <div class="hc-lead" role="status">
-          <span aria-hidden="true">✅</span>
           <div>
             <p class="hc-lead-title">Datos registrados</p>
             @if (lead()!.nombre)  { <p><b>Nombre:</b> {{ lead()!.nombre }}</p> }
@@ -88,7 +95,7 @@
           type="text"
           [value]="input()"
           (input)="input.set(msgInput.value)"
-          [placeholder]="chat.limitReached() ? 'Escríbenos por correo 🙂' : 'Escribe un mensaje…'"
+          [placeholder]="chat.limitReached() ? 'Escríbenos por correo' : 'Escribe un mensaje…'"
           aria-label="Mensaje"
           autocomplete="off"
           [attr.maxlength]="chat.maxMessageChars"
@@ -101,6 +108,9 @@
         </button>
       </form>
     }
+    <p class="hc-privacy">
+      Al chatear aceptas el <a href="/privacidad" target="_blank" rel="noopener">Aviso de privacidad</a>.
+    </p>
   </div>
 
 } @else {
@@ -136,7 +146,7 @@
           </svg>
         </span>
         <div class="wid-id">
-          <span class="wid-name">Alti · Asistente</span>
+          <span class="wid-name">Alti</span>
           <span class="wid-status">
             <span class="dot" [class.online]="lex.online()" aria-hidden="true"></span>
             {{ lex.online() ? 'En línea' : 'Conectando…' }}
@@ -174,6 +184,14 @@
             }
           </div>
         }
+        @if (chat.showSuggestions()) {
+          <div class="quick-replies" role="group" aria-label="Preguntas sugeridas">
+            @for (q of chat.suggestions; track q.label) {
+              <button type="button" class="qr-btn" (click)="send(q.message)">{{ q.label }}</button>
+            }
+          </div>
+          <p class="chat-hint">O escribe tu pregunta con tus propias palabras.</p>
+        }
         @if (sending()) {
           <div class="bubble in typing" aria-label="Alti está escribiendo">
             <span></span><span></span><span></span>
@@ -181,7 +199,6 @@
         }
         @if (lead()) {
           <div class="lead-card" role="status">
-            <span class="lead-card__icon" aria-hidden="true">✅</span>
             <div class="lead-card__body">
               <p class="lead-card__title">Datos registrados</p>
               @if (lead()!.nombre)  { <p><span class="lead-card__label">Nombre:</span> {{ lead()!.nombre }}</p> }
@@ -198,7 +215,7 @@
           type="text"
           [value]="input()"
           (input)="input.set(msgInput.value)"
-          [placeholder]="chat.limitReached() ? 'Escríbenos por correo 🙂' : 'Escribe un mensaje…'"
+          [placeholder]="chat.limitReached() ? 'Escríbenos por correo' : 'Escribe un mensaje…'"
           aria-label="Mensaje"
           autocomplete="off"
           [attr.maxlength]="chat.maxMessageChars"
@@ -210,6 +227,9 @@
           </svg>
         </button>
       </form>
+      <p class="panel-privacy">
+        Al chatear aceptas el <a href="/privacidad" target="_blank" rel="noopener">Aviso de privacidad</a>.
+      </p>
     </div>
 
     <!-- Launcher FAB -->

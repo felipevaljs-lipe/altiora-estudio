@@ -13,7 +13,25 @@
       "Action": [
         "comprehend:DetectSentiment",
         "comprehend:DetectEntities",
+        "comprehend:DetectKeyPhrases",
         "comprehend:DetectDominantLanguage"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "Translate",
+      "Effect": "Allow",
+      "Action": ["translate:TranslateText"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "Rekognition",
+      "Effect": "Allow",
+      "Action": [
+        "rekognition:DetectLabels",
+        "rekognition:DetectFaces",
+        "rekognition:DetectText",
+        "rekognition:DetectModerationLabels"
       ],
       "Resource": "*"
     },

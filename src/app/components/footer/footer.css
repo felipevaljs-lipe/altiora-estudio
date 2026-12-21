@@ -184,3 +184,10 @@
     justify-content: flex-start;
   }
 }
+
+.footer-legal {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer-legal:hover { color: #9cc3ba; }

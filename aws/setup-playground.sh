@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Altiora Estudio — provision the Playground API (Polly + Comprehend).
+# Altiora Estudio — provision the Playground API (Rekognition + Polly +
+# Comprehend + Translate).
 #
 # Creates: a Lambda, its role, an API Gateway HTTP API with POST routes
 # /playground/polly and /playground/comprehend, CORS locked to the site, and
@@ -20,8 +21,9 @@ ROLE_NAME="AltioraPlaygroundRole"
 API_NAME="AltioraPlaygroundApi"
 ORIGINS="https://altioraestudio.com,https://www.altioraestudio.com"
 
-# Throttling: steady 5 req/s, burst 10. Low — these are interactive demos,
-# not a high-traffic API. Protects against scripted hammering.
+# Throttling: default 5 req/s, burst 10, tightened per route in step 4b
+# (Rekognition 1 req/s; the others 2 req/s). These are interactive demos, not a
+# high-traffic API. The limit is shared by ALL visitors, so keep it low.
 THROTTLE_RATE=5
 THROTTLE_BURST=10
 
@@ -37,16 +39,26 @@ sleep 10
 
 echo "==> 2. Lambda"
 ( cd aws/lambda-playground && zip -q -r ../lambda-playground.zip index.mjs )
-aws lambda create-function --region "$REGION" --function-name "$FUNCTION_NAME" \
-  --runtime nodejs20.x --handler index.handler \
-  --role "arn:aws:iam::${ACCOUNT_ID}:role/${ROLE_NAME}" \
-  --zip-file fileb://aws/lambda-playground.zip --timeout 20 \
-  --environment "Variables={ALLOWED_ORIGINS=$ORIGINS}" \
-  2>/dev/null && echo "   created." \
-  || ( aws lambda update-function-code --region "$REGION" --function-name "$FUNCTION_NAME" \
-         --zip-file fileb://aws/lambda-playground.zip >/dev/null && \
-       aws lambda update-function-configuration --region "$REGION" --function-name "$FUNCTION_NAME" \
-         --environment "Variables={ALLOWED_ORIGINS=$ORIGINS}" >/dev/null && echo "   updated." )
+# Use a JSON env file — the shorthand Variables={..} syntax mis-parses the
+# comma inside ALLOWED_ORIGINS.
+ENV_JSON=$(mktemp)
+printf '{"Variables":{"ALLOWED_ORIGINS":"%s"}}' "$ORIGINS" > "$ENV_JSON"
+
+if aws lambda get-function --region "$REGION" --function-name "$FUNCTION_NAME" >/dev/null 2>&1; then
+  aws lambda update-function-code --region "$REGION" --function-name "$FUNCTION_NAME" \
+    --zip-file fileb://aws/lambda-playground.zip >/dev/null
+  aws lambda update-function-configuration --region "$REGION" --function-name "$FUNCTION_NAME" \
+    --environment "file://$ENV_JSON" >/dev/null
+  echo "   updated."
+else
+  aws lambda create-function --region "$REGION" --function-name "$FUNCTION_NAME" \
+    --runtime nodejs24.x --handler index.handler \
+    --role "arn:aws:iam::${ACCOUNT_ID}:role/${ROLE_NAME}" \
+    --zip-file fileb://aws/lambda-playground.zip --timeout 20 \
+    --environment "file://$ENV_JSON" >/dev/null
+  echo "   created."
+fi
+rm -f "$ENV_JSON"
 
 echo "==> 3. HTTP API"
 API_ID=$(aws apigatewayv2 get-apis --region "$REGION" \
@@ -71,7 +83,7 @@ if [ "$INTEGRATION_ID" = "None" ] || [ -z "$INTEGRATION_ID" ]; then
 fi
 echo "   integration: $INTEGRATION_ID"
 
-for ROUTE in "POST /playground/polly" "POST /playground/comprehend"; do
+for ROUTE in "POST /playground/rekognition" "POST /playground/polly" "POST /playground/comprehend" "POST /playground/translate-speak"; do
   aws apigatewayv2 create-route --region "$REGION" --api-id "$API_ID" \
     --route-key "$ROUTE" --target "integrations/$INTEGRATION_ID" 2>/dev/null \
     && echo "   route: $ROUTE" || echo "   route exists: $ROUTE"
@@ -86,6 +98,10 @@ aws apigatewayv2 create-stage --region "$REGION" --api-id "$API_ID" \
          --default-route-settings "ThrottlingRateLimit=$THROTTLE_RATE,ThrottlingBurstLimit=$THROTTLE_BURST" >/dev/null \
        && echo "   stage throttle updated." )
 
+echo "==> 4b. Per-route throttles (the image route is the most expensive)"
+aws apigatewayv2 update-stage --region "$REGION" --api-id "$API_ID" --stage-name '$default' \
+  --route-settings '{"POST /playground/rekognition":{"ThrottlingRateLimit":1,"ThrottlingBurstLimit":3},"POST /playground/polly":{"ThrottlingRateLimit":2,"ThrottlingBurstLimit":5},"POST /playground/comprehend":{"ThrottlingRateLimit":2,"ThrottlingBurstLimit":5},"POST /playground/translate-speak":{"ThrottlingRateLimit":2,"ThrottlingBurstLimit":5}}' >/dev/null \
+  && echo "   route throttles set."
 echo "==> 5. Invoke permission"
 aws lambda add-permission --region "$REGION" --function-name "$FUNCTION_NAME" \
   --statement-id "apigw-invoke-playground" --action "lambda:InvokeFunction" \
